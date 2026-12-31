@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2027 · 光的交响曲</title>
+<meta name="claude:search" content="六十秒的冰蓝色 3D 粒子跨年短片：星辰、星环、蝴蝶、水晶花、飞鸟、光爆，最后汇聚成 2027。轻触开始播放，带合成配乐。">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+html,body{margin:0;height:100%;overflow:hidden;background:#01030a;color:#dcefff;font:300 16px "Cormorant Garamond",serif;text-align:center}
+canvas{position:fixed;inset:0}
+button{position:fixed;left:50%;bottom:14%;transform:translateX(-50%);white-space:nowrap;font:inherit;letter-spacing:.4em;color:inherit;background:none;border:1px solid #bfe4ff55;border-radius:40px;padding:12px 24px 12px 30px;cursor:pointer}
+#end{position:fixed;left:16px;right:16px;bottom:24%;opacity:0;transition:opacity 2s;pointer-events:none;letter-spacing:.3em}
+#end b{display:block;font-weight:300;font-size:clamp(22px,6vw,40px);margin-bottom:10px}
+#end span{font-size:11px;letter-spacing:.2em;color:#a9c9e8}
+</style>
+</head>
+<body>
+<div id="end"><b>HAPPY NEW YEAR</b><span>MAY YOUR NEW YEAR BE FILLED WITH LIGHT.</span></div>
+<button id="go">开启光的交响</button>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/AfterimageShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/AfterimagePass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+const T=THREE,N=innerWidth<700?32000:55000,P=Math.PI,rnd=Math.random,R=(a=1)=>(rnd()*2-1)*a;
+const ren=new T.WebGLRenderer();document.body.prepend(ren.domElement);ren.setClearColor(0x01030a);
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(50,1,.1,600),comp=new T.EffectComposer(ren);
+comp.addPass(new T.RenderPass(sc,cam));comp.addPass(new T.AfterimagePass(.72));
+comp.addPass(new T.UnrealBloomPass(new T.Vector2(512,512),1.05,.6,.08));
+const U={t:{value:0},m:{value:1},A:{value:0},B:{value:0},px:{value:100},rev:{value:0}};
+function fit(){const d=Math.min(devicePixelRatio,1.75);ren.setPixelRatio(d);ren.setSize(innerWidth,innerHeight);comp.setPixelRatio(d);comp.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();U.px.value=innerHeight*d*.085}
+addEventListener('resize',fit);fit();
+// 七种编队
+const shape=f=>{const a=new Float32Array(N*3);for(let i=0;i<N;i++)a.set(f(i),i*3);return a};
+const stars=()=>[Math.round(R(12))*3+R(.25),Math.round(R(7))*3+R(.25),Math.round(R(12))*3+R(.25)];
+const rings=i=>{const k=i%6,q=rnd()*2*P,r=5+k*1.5+(i%9?R(.07):R(.7)),x=Math.cos(q)*r,y=R(.08),z=Math.sin(q)*r,a=k*.55-1.3,b=k*.9;
+const y1=y*Math.cos(a)-z*Math.sin(a),z1=y*Math.sin(a)+z*Math.cos(a);return[x*Math.cos(b)-y1*Math.sin(b),x*Math.sin(b)+y1*Math.cos(b),z1]};
+const butterfly=i=>{if(i%40==0)return[R(.2),R(3),R(.2)];
+const up=rnd()<.62,s=rnd()<.5?-1:1,k=rnd();let q=rnd()*2*P,f=Math.sqrt(rnd());
+if(k<.3)f=1-rnd()*.03;else if(k<.55)q=Math.round(q*3)/3+R(.01);else if(k<.65)f=[.55,.78][i%2]+R(.01);
+const[cx,cy,a,b,g]=up?[4.6,2.9,5.4,3,.5]:[2.7,-3,2.8,3.3,.5];
+const ex=a*Math.cos(q),ey=b*Math.sin(q),h=up?g:-g;
+const x=f*(cx+ex*Math.cos(h)-ey*Math.sin(h)),y=f*(cy+ex*Math.sin(h)+ey*Math.cos(h));return[s*x,y,R(.06)]};
+const flower=i=>{const L=i%5,n=8,p=(i/5|0)%n,u=Math.sqrt(rnd()),k=rnd();let v=R(1);if(k<.35)v=Math.sign(v)*(1-rnd()*.03);else if(k<.5)v=Math.round(v*2)/3;
+const len=9.5-L*1.6,r=u*len,w=Math.pow(Math.sin(P*Math.min(u,.97)),.7)*len*.2,q=(p+L*.5)/n*2*P+v*w/Math.max(r,1),h=u*u*(1+L*1.5)+Math.abs(v)*w*.3-2;
+const x=r*Math.cos(q),z=r*Math.sin(q),c=Math.cos(1),d=Math.sin(1);return[x,h*c-z*d,h*d+z*c]};
+const bird=i=>{const k=rnd();
+if(k<.14){const q=rnd()*2*P,v=R(1),r=Math.sqrt(1-v*v);return[r*Math.cos(q)*.9,v*3+.3,r*Math.sin(q)*.8]}
+if(k<.17)return[R(.45),3.5+R(.6),R(.4)];
+if(k<.27){const u=rnd(),a=Math.round(R(5))/5*.6+R(.02);return[Math.sin(a)*u*7,-2.5-Math.cos(a)*u*6,R(.1)]}
+const s=rnd()<.5?-1:1,u=rnd(),lead=Math.sin(u*P*.8)*3.6-u*u*3+1,ch=(1-u)*3.8+.5;
+let c=rnd(),x=u*13;if(k<.45)c=rnd()*.04;else if(k<.75){x=Math.round(u*34)/34*13;c=rnd()*(1+(u>.3?.6:0))}
+return[s*x,lead-c*ch,R(.08)]};
+const core=()=>{const q=rnd()*2*P,v=R(1),r=Math.sqrt(1-v*v),d=Math.pow(rnd(),3)*2.4+.2;return[r*Math.cos(q)*d,v*d,r*Math.sin(q)*d]};
+const burst=i=>{const q=rnd()*2*P;if(i%7==0){const r=[16,23,31][i%3]+R(.2);return[Math.cos(q)*r,R(.15),Math.sin(q)*r]}
+const k=i%600,v=1-2*(k+.5)/600,a=k*2.39996,r=Math.sqrt(1-v*v),d=i%3?8+rnd()*20:14+R(.3);return[r*Math.cos(a)*d,v*d,r*Math.sin(a)*d]};
+const c=document.createElement('canvas');c.width=600;c.height=200;const x2=c.getContext('2d');x2.font='600 190px "Helvetica Neue",Arial,sans-serif';x2.textAlign='center';x2.textBaseline='middle';x2.fillText('2027',300,108);
+const img=x2.getImageData(0,0,600,200).data,hit=[];for(let i=3;i<img.length;i+=4)if(img[i]>128)hit.push(i>>2);
+const year=i=>{if(i%12==0)return[R(26),R(16),R(12)];const h=hit[rnd()*hit.length|0];return[(h%600-300)/22,(100-(h/600|0))/22,[-.8,0,.8][i%3]+R(.1)]};
+const S=[stars,rings,butterfly,flower,bird,core,burst,year].map(shape);
+const geo=new T.BufferGeometry(),attr=a=>new T.BufferAttribute(a.slice(),3);
+geo.setAttribute('position',attr(S[0]));geo.setAttribute('to',attr(S[0]));
+geo.setAttribute('seed',new T.BufferAttribute(Float32Array.from({length:N*4},(_,i)=>i%4==3?(i>>2)%6:rnd()),4));
+const pts=new T.Points(geo,new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+vertexShader:`attribute vec3 to;attribute vec4 seed;uniform float t,m,px,rev;uniform int A,B;varying vec4 v;
+vec3 live(vec3 p,int k){
+if(k==1){float a=t*(.12+seed.w*.035)*(mod(seed.w,2.)<1.?1.:-1.);p.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*p.xz;}
+if(k==2){float a=.55+.5*sin(t*2.2);p.z+=abs(p.x)*sin(a)*.8;p.x*=cos(a*.8);}
+if(k==3)p*=1.+.035*sin(t*2.-length(p));
+if(k==4){float u=abs(p.x)/13.;p.y+=sin(t*2.4-u*2.)*u*u*4.;p.z+=sin(t*2.4-u*2.)*u*3.;}
+if(k==5){float a=t*(5.-length(p));p.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*p.xz;}
+return p;}
+void main(){float e=clamp(m*1.5-seed.x*.5,0.,1.);e=e*e*(3.-2.*e);float w=sin(e*3.14159);
+vec3 p=mix(live(position,A),live(to,B),e);float a=seed.y*6.283+e*5.;p+=vec3(cos(a),sin(a*1.3),sin(a))*w*(.8+seed.z*3.);
+vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;float spark=step(.975,seed.z);
+gl_PointSize=clamp(px*(.55+seed.y*.5+spark*1.6)/-mv.z,1.,14.);
+vec3 col=seed.z<.45?vec3(.55,.8,1.):seed.z<.75?vec3(.6,.95,1.):seed.z<.86?vec3(.1,.45,1.):vec3(.93,.97,1.);
+v=vec4(col,(.34+.2*sin(t*2.+seed.x*40.)+spark*.4)*step(seed.x,rev));}`,
+fragmentShader:`varying vec4 v;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;gl_FragColor=vec4(v.rgb,v.a*(1.-d*d));}`}));
+pts.frustumCulled=false;sc.add(pts);
+// 时间轴：[开始秒, 编队, 变形时长]
+const cues=[[8,1,4],[18,2,4],[25,3,4],[31,4,4],[40,5,5],[46.5,6,1.8],[50,7,5]];
+// 镜头：[秒, 距离, 环绕角, 高度]
+const keys=[[0,8,0,0],[8,46,0,3],[13,34,.9,10],[18,13,1.8,1],[22,32,6.1,1],[25,30,6.6,0],[31,27,6.1,9],[35,36,6.6,-3],[40,52,6.28,0],[46,22,7.3,0],[50,62,8.2,8],[55,38,6.28,0],[62,46,6.28,0]];
+let ac,out;
+function tone(f,at,dur,vol,type='sine'){const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(vol,n+Math.min(dur/3,1.5));g.gain.exponentialRampToValueAtTime(.001,n+dur);o.connect(g).connect(out);o.start(n);o.stop(n+dur)}
+function score(){try{ac=new AudioContext()}catch(e){return}out=ac.createDynamicsCompressor();out.connect(ac.destination);
+const ch=[[110,165,220,330],[87,131,220,349],[131,196,262,392],[98,147,247,392]];
+for(let i=0;i<12;i++)ch[i%4].forEach((f,j)=>tone(f,i*5,7,.035,j?'sine':'triangle'));
+for(let s=8;s<46;s+=s<31?.75:.375)tone([880,1319,1175,1760][Math.round(s*8/3)%4],s,.5,.018);
+[41,55,82].forEach(f=>tone(f,46.5,6,.2));[1047,1568,2093].forEach((f,i)=>tone(f,54+i*.3,7,.04))}
+let t0=null,cue=0,cur=0,start=0,dur=1;
+const go=document.getElementById('go'),end=document.getElementById('end');
+function reset(){cue=cur=0;U.A.value=U.B.value=0;U.m.value=1;for(const n of['position','to']){geo.attributes[n].array.set(S[0]);geo.attributes[n].needsUpdate=true}}
+go.onclick=()=>{if(ac)ac.close();reset();score();t0=performance.now();go.style.display='none';end.style.opacity=0};
+ren.setAnimationLoop(now=>{const s=t0===null?0:(now-t0)/1000;U.t.value=now/1000;U.rev.value=t0===null?.04:.04+Math.pow(Math.min(1,s/7),2);
+const q=cues[cue];if(q&&s>=q[0]){geo.attributes.position.array.set(S[cur]);geo.attributes.to.array.set(S[q[1]]);geo.attributes.position.needsUpdate=geo.attributes.to.needsUpdate=true;
+U.A.value=cur;U.B.value=cur=q[1];start=q[0];dur=q[2];cue++}
+U.m.value=Math.min(1,(s-start)/dur);
+let i=0;while(i<keys.length-2&&s>keys[i+1][0])i++;const a=keys[i],b=keys[i+1];let e=Math.min(1,(s-a[0])/(b[0]-a[0]));e=e*e*(3-2*e);
+const v=j=>a[j]+(b[j]-a[j])*e,d=v(1)*Math.max(1,1.05/cam.aspect),an=v(2);
+cam.position.set(Math.sin(an)*d,v(3),Math.cos(an)*d);cam.lookAt(0,0,0);
+if(s>57)end.style.opacity=1;if(s>63&&go.style.display){go.textContent='再看一次';go.style.display=''}
+comp.render()});
+</script>
+</body>
+</html>
